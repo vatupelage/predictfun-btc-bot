@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.claude/
+# runtime outputs & live results (wallet/order data — never publish)
+*.log
+*.jsonl
+trade_history.jsonl
+skip_history.jsonl

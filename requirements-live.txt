@@ -1,0 +1,19 @@
+# Live 5-min Predict.fun BTC up/down bot — runtime dependencies
+# Install with: pip install -r requirements-live.txt
+
+# Predict.fun SDK — pinned at the version audited in the repo
+predict-sdk==0.0.16
+
+# BSC RPC + EIP-712 signing (transitively pulled by predict-sdk, kept explicit)
+web3>=7.0.0
+eth-account>=0.11.0
+
+# Model + data stack used by run_baseline.py
+tensorflow>=2.15.0
+numpy
+pandas
+ta>=0.10.0
+requests
+
+# Optional: only required if BOT_USE_LLM=true in .env
+anthropic>=0.40.0
