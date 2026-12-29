@@ -1,9 +1,9 @@
 """One-shot ERC20 + CTF approvals for Predict.fun trading.
 
-Approves USDT spending for the CTF Exchange + NegRisk CTF Exchange, and sets
-ConditionalTokens setApprovalForAll so SELL/redeem works later. Idempotent —
-re-running on an already-approved wallet is a no-op (the SDK skips if the
-allowance is already MAX).
+Approves USDT spending for both standard and yield-bearing CTF / NegRisk
+Exchanges, and sets ConditionalTokens setApprovalForAll so SELL/redeem works
+later. Idempotent — re-running on an already-approved wallet is a no-op (the
+SDK skips if the allowance is already MAX).
 
 Run once per EOA after funding the wallet with BNB (gas) and USDT (collateral).
 
@@ -38,16 +38,24 @@ def main():
 
     # set_approvals handles: USDT allowance to CTFExchange + NegRiskCTFExchange,
     # and ConditionalTokens setApprovalForAll for both. Idempotent.
-    print("Setting all approvals (standard + neg-risk)…")
-    result = builder.set_approvals(is_yield_bearing=False)
+    # Approve both non-yield-bearing and yield-bearing exchanges since
+    # PredictFunClient dynamically routes orders by market isYieldBearing flag.
+    all_ok = True
+    for is_yb in (False, True):
+        label = "yield-bearing" if is_yb else "standard (non-yield-bearing)"
+        print(f"Setting approvals for {label} exchanges...")
+        result = builder.set_approvals(is_yield_bearing=is_yb)
+        if result.success:
+            print(f"  {label} approvals set successfully.")
+        else:
+            all_ok = False
+            print(f"  Some {label} approvals failed:")
+            for tx in result.transactions:
+                if not tx.success:
+                    print(f"    FAILED: {tx.cause}")
 
-    if result.success:
+    if all_ok:
         print("All approvals set successfully.")
-    else:
-        print("Some approvals failed:")
-        for tx in result.transactions:
-            if not tx.success:
-                print(f"  FAILED: {tx.cause}")
 
 
 if __name__ == "__main__":
